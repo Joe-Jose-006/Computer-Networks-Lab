@@ -1,0 +1,238 @@
+#include "ns3/core-module.h" 
+#include "ns3/network-module.h" 
+#include "ns3/internet-module.h" 
+#include "ns3/point-to-point-module.h" 
+#include "ns3/netanim-module.h" 
+#include <cmath>   using namespace ns3; 
+int main (int argc, char *argv[]) 
+{ 
+  
+    NodeContainer hub; 
+    hub.Create (1); 
+ 
+    NodeContainer spokes; 
+    spokes.Create (19);       InternetStackHelper internet; 
+    internet.Install (hub);     internet.Install (spokes); 
+    PointToPointHelper p2p;     p2p.SetDeviceAttribute ("DataRate", StringValue ("5Mbps"));     p2p.SetChannelAttribute ("Delay", StringValue ("2ms")); 
+    for (uint32_t i = 0; i < spokes.GetN (); i++) 
+    { 
+        p2p.Install (hub.Get (0), spokes.Get (i)); 
+    } 
+ 
+     
+    AnimationInterface anim ("star-topology.xml"); 
+ 
+     
+    anim.SetConstantPosition (hub.Get (0), 50.0, 50.0); 
+ 
+     
+    for (uint32_t i = 0; i < spokes.GetN (); i++) 
+    { 
+        double angle = 2 * M_PI * i / spokes.GetN ();         double x = 50.0 + 30.0 * cos (angle);         double y = 50.0 + 30.0 * sin (angle);         anim.SetConstantPosition (spokes.Get (i), x, y); 
+    } 
+ 
+    Simulator::Stop (Seconds (10)); 
+    Simulator::Run (); 
+    Simulator::Destroy (); 
+ 
+    return 0; 
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "ns3/core-module.h" 
+#include "ns3/network-module.h" 
+#include "ns3/internet-module.h" 
+#include "ns3/csma-module.h" 
+#include "ns3/netanim-module.h" 
+ 
+using namespace ns3; 
+ 
+int main (int argc, char *argv[]) 
+{ 
+ 
+    NodeContainer nodes;     nodes.Create (15);   // Bus topology with 15 nodes 
+    InternetStackHelper internet; 
+    internet.Install (nodes);     CsmaHelper csma;     csma.SetChannelAttribute ("DataRate", StringValue ("100Mbps"));     csma.SetChannelAttribute ("Delay", TimeValue (NanoSeconds (6560))); 
+    csma.Install (nodes); 
+    AnimationInterface anim ("bus-topology.xml"); 
+    for (uint32_t i = 0; i < nodes.GetN (); i++) 
+    { 
+        anim.SetConstantPosition (nodes.Get (i), 10.0 + i * 10.0, 50.0); 
+    } 
+ 
+    Simulator::Stop (Seconds (10)); 
+    Simulator::Run (); 
+    Simulator::Destroy (); 
+ 
+    return 0; 
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "ns3/core-module.h" 
+#include "ns3/network-module.h" 
+#include "ns3/internet-module.h" 
+#include "ns3/point-to-point-module.h" 
+#include "ns3/netanim-module.h" 
+ 
+#include <cmath> 
+ 
+using namespace ns3; 
+ 
+int main (int argc, char *argv[]) 
+{ 
+     
+    NodeContainer nodes; 
+    nodes.Create (16);    
+ 
+     
+    InternetStackHelper internet;     internet.Install (nodes); 
+ 
+   
+    PointToPointHelper p2p;     p2p.SetDeviceAttribute ("DataRate", StringValue ("5Mbps"));     p2p.SetChannelAttribute ("Delay", StringValue ("2ms")); 
+ 
+     
+    for (uint32_t i = 0; i < nodes.GetN (); i++) 
+    { 
+        p2p.Install (             nodes.Get (i),             nodes.Get ((i + 1) % nodes.GetN ()) 
+        ); 
+    } 
+AnimationInterface anim ("ring-topology.xml"); double radius = 30.0;     for (uint32_t i = 0; i < nodes.GetN (); i++) 
+    { 
+        double angle = 2 * M_PI * i / nodes.GetN ();         double x = 50.0 + radius * cos (angle);         double y = 50.0 + radius * sin (angle);         anim.SetConstantPosition (nodes.Get (i), x, y); 
+    } 
+    Simulator::Stop (Seconds (10)); 
+    Simulator::Run (); 
+    Simulator::Destroy (); 
+ 
+    return 0; 
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "ns3/core-module.h" 
+#include "ns3/network-module.h" 
+#include "ns3/internet-module.h" 
+#include "ns3/point-to-point-module.h" 
+#include "ns3/netanim-module.h" 
+ 
+#include <cmath> using namespace ns3; 
+int main (int argc, char *argv[]) 
+{ 
+   NodeContainer nodes;     nodes.Create (16);   // Mesh topology with 16 nodes     InternetStackHelper internet;     internet.Install (nodes); 
+ 
+    PointToPointHelper p2p;     p2p.SetDeviceAttribute ("DataRate", StringValue ("5Mbps"));     p2p.SetChannelAttribute ("Delay", StringValue ("2ms")); 
+    for (uint32_t i = 0; i < nodes.GetN (); i++) 
+    { 
+        for (uint32_t j = i + 1; j < nodes.GetN (); j++) 
+        { 
+            p2p.Install (nodes.Get (i), nodes.Get (j)); 
+        } 
+    } 
+    AnimationInterface anim ("mesh-topology.xml"); 
+    uint32_t gridSize = 4;   // 4x4 grid     double spacing = 20.0;     for (uint32_t i = 0; i < nodes.GetN (); i++) 
+    { 
+        double x = 20.0 + (i % gridSize) * spacing;         double y = 20.0 + (i / gridSize) * spacing;         anim.SetConstantPosition (nodes.Get (i), x, y); 
+    } 
+Simulator::Stop (Seconds (10)); 
+    Simulator::Run (); 
+    Simulator::Destroy (); 
+ 
+    return 0; 
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "ns3/core-module.h" 
+#include "ns3/network-module.h" 
+#include "ns3/internet-module.h" 
+#include "ns3/point-to-point-module.h" 
+#include "ns3/netanim-module.h" 
+ 
+using namespace ns3; 
+ 
+int main (int argc, char *argv[]) 
+{ 
+    NodeContainer nodes;     nodes.Create (15);   // Tree topology with 15 nodes     InternetStackHelper internet;     internet.Install (nodes); 
+    PointToPointHelper p2p;     p2p.SetDeviceAttribute ("DataRate", StringValue ("5Mbps"));     p2p.SetChannelAttribute ("Delay", StringValue ("2ms")); 
+    for (uint32_t i = 0; i < 7; i++) 
+    { 
+        p2p.Install (nodes.Get (i), nodes.Get (2*i + 1));         p2p.Install (nodes.Get (i), nodes.Get (2*i + 2)); 
+    } 
+    AnimationInterface anim ("tree-topology.xml");     anim.SetConstantPosition (nodes.Get (0), 50.0, 90.0);  // Root 
+ 
+    anim.SetConstantPosition (nodes.Get (1), 30.0, 70.0);     anim.SetConstantPosition (nodes.Get (2), 70.0, 70.0); 
+ 
+    anim.SetConstantPosition (nodes.Get (3), 20.0, 50.0);     anim.SetConstantPosition (nodes.Get (4), 40.0, 50.0);     anim.SetConstantPosition (nodes.Get (5), 60.0, 50.0);     anim.SetConstantPosition (nodes.Get (6), 80.0, 50.0);     anim.SetConstantPosition (nodes.Get (7), 10.0, 30.0);     anim.SetConstantPosition (nodes.Get (8), 25.0, 30.0);     anim.SetConstantPosition (nodes.Get (9), 35.0, 30.0);     anim.SetConstantPosition (nodes.Get (10), 45.0, 30.0);     anim.SetConstantPosition (nodes.Get (11), 55.0, 30.0);     anim.SetConstantPosition (nodes.Get (12), 65.0, 30.0);     anim.SetConstantPosition (nodes.Get (13), 75.0, 30.0);     anim.SetConstantPosition (nodes.Get (14), 90.0, 30.0); 
+    Simulator::Stop (Seconds (10)); 
+    Simulator::Run ();     Simulator::Destroy ();     return 0; 
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
